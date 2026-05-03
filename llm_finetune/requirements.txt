@@ -1,0 +1,24 @@
+# ==================================================
+# Requirements for llm_finetune/finetune_llama8b.py
+# Optimized for Kaggle P100/T4 GPU with CUDA
+# ==================================================
+
+# Fine-tuning Stack (pinned versions tested together)
+unsloth
+xformers
+trl
+peft
+accelerate
+bitsandbytes
+transformers
+
+# Data handling
+datasets
+pyyaml
+tqdm
+
+# NOTE: On Kaggle, install with:
+#   pip install --no-cache-dir -r requirements.txt
+# 
+# If you hit a torchvision 'nms operator' error on Kaggle P100, use:
+#   pip install torch==2.1.0 torchvision==0.16.0 --index-url https://download.pytorch.org/whl/cu121

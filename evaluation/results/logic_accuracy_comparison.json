@@ -1,0 +1,50 @@
+{
+    "Llama-3.1-8B-Base": {
+        "ToMi": 0.643,
+        "Hi-ToM": 0.6775,
+        "BigToM": 0.86,
+        "FANToM": 0.66
+    },
+    "OSCToM-8B": {
+        "ToMi": 0.795,
+        "Hi-ToM": 0.65321,
+        "BigToM": 0.898,
+        "FANToM": 0.76
+    },
+    "Mistral-Nemo-12B": {
+        "ToMi": 0.668,
+        "Hi-ToM": 0.25583333333333336,
+        "BigToM": 0.905,
+        "FANToM": 0.375
+    },
+    "Qwen2.5-14B": {
+        "ToMi": 0.538,
+        "Hi-ToM": 0.5791666666666667,
+        "BigToM": 0.295,
+        "FANToM": 0.545
+    },
+    "Phi-3-Medium-14B": {
+        "ToMi": 0.76,
+        "Hi-ToM": 0.6533333333333333,
+        "BigToM": 0.855,
+        "FANToM": 0.51
+    },
+    "Qwen2.5-32B": {
+        "ToMi": 0.747,
+        "Hi-ToM": 0.685,
+        "BigToM": 0.475,
+        "FANToM": 0.465
+    },
+    "Gemma-2-27B": {
+        "ToMi": 0.533,
+        "Hi-ToM": 0.20583333333333334,
+        "BigToM": 0.185,
+        "FANToM": 0.385
+    },
+    "ExploreToM-8B (Reported)": {
+        "ToMi": 0.95,
+        "Hi-ToM": 0.59,
+        "BigToM": 0.81,
+        "FANToM": 0.002
+    }
+}

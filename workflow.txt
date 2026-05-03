@@ -1,0 +1,44 @@
+OSCT RESEARCH PIPELINE WORKFLOW
+
+---
+
+1. COLLECT AND LABEL DATASET
+Label the ExploreToM dataset using Llama 3.3 70B via OpenRouter.
+- Script: train/distill_data.py
+- Command: python train/distill_data.py --max_samples 100 --workers 4
+
+2. TRAIN SURROGATE MODELS
+Train the 6 compositional Theory of Mind surrogate modules.
+- Script: surrogate/train_modules.py
+- Command: python surrogate/train_modules.py --epochs 10 --batch_size 64
+
+3. RL MODEL TRAINING AND SELECTION
+Train algorithms, tune hyperparameters, and perform randomization tests.
+- Multi-Algorithm Training: python train/train_rl.py --algorithms PPO A2C DQN RecurrentPPO QRDQN
+- Hyperparameter Tuning: python train/hyperparameter_tuning.py
+- Randomization Test: python train/rl_randomization.py --episodes 50
+
+4. STORY GENERATION (RL + LLAMA 70B)
+Generate complex DSL states (best RL model + extended DSL rules) and enhance with Llama 70B.
+- Script: train/generate_stories_osct.py
+- Command: python train/generate_stories_osct.py --num-stories 100
+
+5. QUESTION GENERATION
+Rule-based generation + LLM generation (5 questions for each story)
+- Script: question_generator.py
+- Note: Integrated into the generation pipeline.
+
+6. DATASET FINALIZATION
+Aggregation of the final ~15K sample dataset.
+- File: data/rl_generated/osct_dataset.json
+
+7. FINE-TUNE OSCTOM-8B
+2-stage curriculum fine-tuning of the Llama 8B model.
+- Script: llm_finetune/llm_trainer.py
+- Command: python llm_finetune/llm_trainer.py 0
+
+8. COMPARISON AND EVALUATION
+Benchmark OSCToM, compare surrogate efficiency, and analyze inference times.
+- Inference: python evaluation/scripts/benchmark_inference.py
+- Efficiency: python evaluation/scripts/profile_efficiency.py
+- Spectrum: python evaluation/scripts/evaluate_spectrum.py

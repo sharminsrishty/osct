@@ -1,0 +1,10 @@
+/__pycache__
+/train/__pycache__
+/surrogate/__pycache__
+/surrogate/modules/__pycache__
+/llm_finetune/__pycache__
+/llm_finetune/unsloth_compiled_cache
+/utils/__pycache__
+models/
+
+latex/

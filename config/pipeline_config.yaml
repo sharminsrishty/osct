@@ -1,0 +1,196 @@
+# RL-Based Story Generation Configuration
+# Optimized for training with ToM surrogate model
+
+# RL Generation Settings
+rl_generation:
+  num_stories: 100000
+  algorithm: "all"  # Options: "all", "PPO", "A2C", "DQN", "RecurrentPPO", "QRDQN", or list: ["PPO", "A2C"]
+  total_timesteps: 200000
+  
+  # Curriculum Learning - gradually shift focus during training
+  reward_curriculum:
+    phase1:
+      end_ratio: 0.2  # First 20% of training
+      weights:
+        validity: 0.8   # Focus on valid stories
+        diversity: 0.2
+        hardness: 0.0
+    phase2:
+      end_ratio: 0.5  # Next 50%
+      weights:
+        validity: 0.4
+        diversity: 0.4
+        hardness: 0.2   # Start caring about difficulty
+    phase3:
+      end_ratio: 1.0  # Final 50%
+      weights:
+        validity: 0.1    # Reduced from 0.2 - less focus on constraints
+        diversity: 0.1   # Reduced from 0.2 - less focus on variety
+        hardness: 0.8    # Increased from 0.6 - MAXIMIZE ToM complexity
+  
+  # PPO Hyperparameters
+  ppo_params:
+    learning_rate: 0.0003
+    n_steps: 2048
+    batch_size: 64
+    n_epochs: 10
+    gamma: 0.99
+    gae_lambda: 0.95
+    clip_range: 0.2
+  
+  # A2C Hyperparameters
+  a2c_params:
+    learning_rate: 0.0007
+    n_steps: 5
+    gamma: 0.99
+    gae_lambda: 1.0
+    ent_coef: 0.01
+    vf_coef: 0.5
+    max_grad_norm: 0.5
+    use_rms_prop: true
+  
+  # DQN Hyperparameters
+  dqn_params:
+    learning_rate: 0.0001
+    buffer_size: 50000
+    learning_starts: 1000
+    batch_size: 32
+    tau: 1.0
+    gamma: 0.99
+    train_freq: 4
+    gradient_steps: 1
+    target_update_interval: 1000
+    exploration_fraction: 0.3
+    exploration_initial_eps: 1.0
+    exploration_final_eps: 0.05
+  
+  # SAC Hyperparameters
+  sac_params:
+    learning_rate: 0.0003
+    buffer_size: 50000
+    learning_starts: 1000
+    batch_size: 256
+    tau: 0.005
+    gamma: 0.99
+    train_freq: 1
+    gradient_steps: 1
+    ent_coef: auto
+    target_update_interval: 1
+  
+  # Story Constraints
+  story_constraints:
+    min_length: 8
+    max_length: 20
+    min_people: 2
+    max_people: 4
+    min_objects: 1
+    max_objects: 3
+
+# Hyperparameter Tuning Settings
+hyperparameter_tuning:
+  best_algorithm: "DQN"  # Algorithm to tune: "PPO", "A2C", "DQN", "RecurrentPPO", "QRDQN"
+  n_trials: 25  # Number of Optuna trials
+  n_timesteps: 50000  # Timesteps per trial (shorter than full training)
+  n_eval_episodes: 10  # Episodes for evaluation per trial
+  timeout: null  # Optional timeout in seconds (null = no timeout)
+  
+  # Optuna settings
+  sampler: "TPE"  # Tree-structured Parzen Estimator
+  pruner: "Median"  # Median pruner for early stopping
+  n_startup_trials: 5  # Trials before pruning starts
+  n_warmup_steps: 15000  # Steps before pruning can occur
+
+# Story Generation with Llama 70B
+story_generation:
+  num_stories: 100  # Number of stories to generate
+  llm_model: "meta-llama/Llama-3.3-70B-Instruct"  # Llama model to use
+  llm_temperature: 0.7  # Temperature for story enhancement
+  llm_max_tokens: 2000  # Max tokens for enhanced story
+  
+  # RL Model Path (leave empty to auto-detect best model)
+  # Options: 
+  #   - "models/rl/DQN/optimized/best_model.zip" (current best)
+  #   - "models/rl/DQN/dqn_tom_agent_final.zip" (after retraining)
+  #   - "" (empty = auto-detect)
+  rl_model_path: "models/rl/DQN/dqn_tom_agent_final.zip"
+  
+  # Output settings
+  output_dir: "data/osct_stories"  # Where to save generated stories
+  save_checkpoint_every: 10  # Save checkpoint every N stories
+  
+  # Quality filters
+  min_complexity_improvement: 0.1  # Minimum complexity improvement to keep story
+  min_story_length: 10  # Minimum story length (sentences)
+  max_story_length: 30  # Maximum story length (sentences)
+
+# Model Training (Step 7: Fine-tune Llama 8B)
+model_training:
+  models:
+    - name: "OSCToM-8B"
+      base_model: "unsloth/llama-3.1-8b-instruct-bnb-4bit"
+      method: "LoRA"
+      lora_r: 16
+      lora_alpha: 32
+      
+  # 2-Stage Curriculum Learning
+  curriculum:
+    stage1:  # Stage 1: Foundation (Simple ToM)
+      bootstrap_ratio: 1.0
+      subset_size: 5000
+      epochs: 2
+      
+    stage2:  # Stage 2: Mastery (Complex OSCToM)
+      main_ratio: 1.0
+      subset_size: 15000
+      epochs: 5
+      
+  # Training Hyperparameters
+  training:
+    batch_size: 4
+    gradient_accumulation_steps: 4
+    learning_rate: 2e-4
+    warmup_steps: 500
+    bf16: false
+    fp16: true
+    save_steps: 500
+
+# File Paths
+paths:
+  data_dir: "data"
+  models_dir: "models"
+  checkpoints_dir: "models/rl"  # RL model checkpoints
+  results_dir: "results"
+  logs_dir: "models/rl/logs"  # Training logs
+  surrogate_model: "models/surrogate/all_modules.pt"  # Trained ToM surrogate modules
+  initial_template: "data/initial_template.json"  # Initial story template data
+
+# Hardware Settings
+hardware:
+  device: "cuda"  # Use "cpu" if no GPU available
+  mixed_precision: "bf16"
+
+# Research Evaluation & Comparison
+evaluation:
+  results_dir: "evaluation/results"
+  plots_dir: "evaluation/plots"
+  scripts_dir: "evaluation/scripts"
+  
+  # Dataset for profiling
+  dataset_path: "data/llm_distillation_dataset.json"
+  
+  # Model Checkpoints
+  surrogate_checkpoint: "models/surrogate/all_modules.pt"
+  osctom_checkpoint: "models/llm/osctom-8b"
+  exploretom_checkpoint: "checkpoints/ExploreToM-8B"
+  
+  # Benchmarks
+  benchmarks:
+    - name: "ToMi"
+      path: "data/benchmarks/tomi.json"
+    - name: "Hi-ToM"
+      path: "data/benchmarks/hitom.json"
+    - name: "BigToM"
+      path: "data/benchmarks/bigtom.json"
+
+    - name: "FANToM"
+      path: "data/benchmarks/fantom.json"
